@@ -1,0 +1,13 @@
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 3
+names: ['Paper', 'Plastic', 'Wet Waste']
+
+roboflow:
+  workspace: projects-rc40j
+  project: garbage-detector-2sv5t
+  version: 2
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/projects-rc40j/garbage-detector-2sv5t/dataset/2

@@ -1,0 +1,20 @@
+# Abaikan file zip & gambar dataset besar (gunakan link Roboflow di README)
+*.zip
+Garbage-Detector-2/train/
+Garbage-Detector-2/valid/
+Garbage-Detector-2/test/
+
+# Abaikan hasil run besar & cache Python
+ml-yolo/runs/
+*.pt
+*.onnx
+__pycache__/
+.venv/
+
+# Abaikan build artifact & file lokal Android Studio
+.idea/
+*.iml
+SampahKu/.gradle/
+SampahKu/build/
+SampahKu/app/build/
+SampahKu/local.properties
