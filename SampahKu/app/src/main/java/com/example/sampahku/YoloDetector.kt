@@ -111,6 +111,7 @@ class YoloDetector(context: Context) {
             val h: Float
             var bestClass = -1
             var bestScore = 0f
+            var bestAdjScore = -Float.MAX_VALUE
 
             if (isOutputChannelsFirst) {
                 cx = outputArray[i]
@@ -119,7 +120,9 @@ class YoloDetector(context: Context) {
                 h = outputArray[3 * outputNumBoxes + i]
                 for (c in 0 until numClasses) {
                     val score = outputArray[(4 + c) * outputNumBoxes + i]
-                    if (score > bestScore) {
+                    val adjScore = score - classBias(c)
+                    if (adjScore > bestAdjScore) {
+                        bestAdjScore = adjScore
                         bestScore = score
                         bestClass = c
                     }
@@ -132,7 +135,9 @@ class YoloDetector(context: Context) {
                 h = outputArray[base + 3]
                 for (c in 0 until numClasses) {
                     val score = outputArray[base + 4 + c]
-                    if (score > bestScore) {
+                    val adjScore = score - classBias(c)
+                    if (adjScore > bestAdjScore) {
+                        bestAdjScore = adjScore
                         bestScore = score
                         bestClass = c
                     }
@@ -172,6 +177,24 @@ class YoloDetector(context: Context) {
         }
 
         return applyNms(candidates)
+    }
+
+    /**
+     * The model is biased toward class 0 (Paper): measured live via Logcat, even with NO
+     * waste object in frame it still scores ~0.20-0.23 for Paper while Plastic/Wet Waste sit
+     * near 0.00-0.02. That bias comes from the training data/model itself (likely an
+     * imbalanced dataset), not from this decoding code. Until the model is retrained on a
+     * more balanced dataset, we subtract each class's baseline "noise floor" before comparing
+     * classes, so a real Plastic/Wet Waste object actually gets a fair chance to win the
+     * argmax instead of losing to Paper's inflated baseline every time. The absolute
+     * per-class CONFIDENCE threshold below (applied to the raw, un-adjusted score) still
+     * decides whether anything is reported at all.
+     */
+    private fun classBias(classIndex: Int): Float = when (classIndex) {
+        0 -> 0.20f // Paper
+        1 -> 0.02f // Plastic
+        2 -> 0.01f // Wet Waste
+        else -> 0f
     }
 
     private fun fillInputBuffer(bitmap: Bitmap) {
